@@ -4,7 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 
 export default function LandingView() {
     // El QR apuntará SIEMPRE a la ruta pública de GitHub Pages para que cualquier celular en cualquier red pueda abrir la app
-    const qrUrl = 'https://okune.github.io/control-acceso';
+    const qrUrl = 'https://fbolanosf.github.io/control-acceso/';
     return (
         <div className="flex-1 flex flex-col bg-slate-50 overflow-y-auto">
 
