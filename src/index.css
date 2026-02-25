@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Estilos de rescate para el Lector QR Nativo */
+#qr-reader {
+  border: none !important;
+  /* Reset default plugin border */
+}
+
+#qr-reader__dashboard_section_csr span {
+  font-family: inherit;
+  font-size: 14px;
+  color: #475569;
+  display: block;
+  margin-bottom: 10px;
+}
+
+#qr-reader__dashboard_section_csr button {
+  background-color: #0c4a6e;
+  color: white;
+  font-weight: bold;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+#qr-reader__camera_selection {
+  border: 1px solid #cbd5e1;
+  padding: 8px;
+  border-radius: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+  background-color: white;
+}
+
+#qr-reader__dashboard_section_swaplink {
+  display: none !important;
+  /* Hide 'Scan an Image File' link */
+}
+
+/* Ocultar barra de scroll en móviles para diseño app-like */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
