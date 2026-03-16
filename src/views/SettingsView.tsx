@@ -1,15 +1,20 @@
 import { useState, useEffect } from 'react';
 import { getSettings, saveSettings } from '../utils/storage';
 import type { SettingsConfig, Session } from '../types';
-import { Settings2, Plus, Trash2, UserCheck, CalendarDays } from 'lucide-react';
+import { Settings2, Plus, Trash2, UserCheck, CalendarDays, Cloud, Save } from 'lucide-react';
 
 export default function SettingsView() {
     const [settings, setLocalSettings] = useState<SettingsConfig>({ sessions: [], staffKeywords: [] });
     const [newSessionName, setNewSessionName] = useState('');
     const [newKeyword, setNewKeyword] = useState('');
+    const [cloudUrl, setCloudUrl] = useState('');
 
     useEffect(() => {
-        setLocalSettings(getSettings());
+        const currentSettings = getSettings();
+        setLocalSettings(currentSettings);
+        if (currentSettings.googleSheetUrl) {
+            setCloudUrl(currentSettings.googleSheetUrl);
+        }
     }, []);
 
     const addSession = () => {
@@ -44,6 +49,13 @@ export default function SettingsView() {
         saveSettings(updated);
     };
 
+    const saveCloudUrl = () => {
+        const updated = { ...settings, googleSheetUrl: cloudUrl.trim() };
+        setLocalSettings(updated);
+        saveSettings(updated);
+        alert('URL de Sincronización en la Nube guardada exitosamente.');
+    };
+
     return (
         <div className="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-8">
             <div className="max-w-3xl mx-auto space-y-8">
@@ -58,6 +70,41 @@ export default function SettingsView() {
                         Personaliza los nombres de las sesiones y las reglas de marcado de Staff para este dispositivo.
                     </p>
                 </div>
+
+                {/* DB SYNC EN LA NUBE */}
+                <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-100 bg-sky-50">
+                        <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                            <Cloud className="w-5 h-5 text-sky-500" />
+                            Sincronización en la Nube (Google Sheets)
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-1">Si pegas aquí la URL de tu Google Apps Script, todos los escaneos se enviarán mágicamente a tu base de datos en tiempo real.</p>
+                    </div>
+                    <div className="p-6">
+                        <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                                type="url"
+                                value={cloudUrl}
+                                onChange={(e) => setCloudUrl(e.target.value)}
+                                placeholder="https://script.google.com/macros/s/.../exec"
+                                className="flex-1 border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sky-500 outline-none text-sm"
+                            />
+                            <button
+                                onClick={saveCloudUrl}
+                                className="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg font-bold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                            >
+                                <Save className="w-4 h-4" />
+                                Guardar URL
+                            </button>
+                        </div>
+                        {settings.googleSheetUrl && (
+                            <div className="mt-3 text-sm text-emerald-600 font-medium flex items-center gap-1 bg-emerald-50 px-3 py-2 rounded-md border border-emerald-100">
+                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Sincronización en la nube Activada.
+                            </div>
+                        )}
+                    </div>
+                </section>
 
                 {/* ADMIN DE SESIONES */}
                 <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">

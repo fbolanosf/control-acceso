@@ -15,6 +15,7 @@ export interface Session {
 export interface SettingsConfig {
     sessions: Session[];
     staffKeywords: string[]; // Ej: ['STAFF', 'ORGANIZADOR', 'VIP']
+    googleSheetUrl?: string; // Endpoint secreto de Google Apps Script para sincronización en la Nube
 }
 
 // Sesiones por defecto iniciales (si el usuario no ha configurado nada)

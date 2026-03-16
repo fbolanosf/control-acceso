@@ -10,9 +10,9 @@ const SETTINGS_KEY = '@okune_acc_settings';
 export const getSettings = (): SettingsConfig => {
     try {
         const data = localStorage.getItem(SETTINGS_KEY);
-        return data ? JSON.parse(data) : { sessions: DEFAULT_SESSIONS, staffKeywords: ['STAFF', 'ORGANIZADOR', 'SUPPORT'] };
+        return data ? JSON.parse(data) : { sessions: DEFAULT_SESSIONS, staffKeywords: ['STAFF', 'ORGANIZADOR', 'SUPPORT'], googleSheetUrl: '' };
     } catch (e) {
-        return { sessions: DEFAULT_SESSIONS, staffKeywords: [] };
+        return { sessions: DEFAULT_SESSIONS, staffKeywords: [], googleSheetUrl: '' };
     }
 };
 
@@ -68,6 +68,33 @@ export const saveScan = (scan: Omit<ScanRecord, 'id' | 'dateStr' | 'timestamp'>)
 
         scans.push(newRecord);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(scans));
+
+        // NUBE: Sincronización en Background (Fire and Forget)
+        if (currentSettings.googleSheetUrl && currentSettings.googleSheetUrl.trim() !== '') {
+            try {
+                // Preparamos payload conforme lo esperará nuestro Google Apps Script
+                const payload = {
+                    id: newRecord.id,
+                    timestamp: newRecord.dateStr,
+                    sessionName: newRecord.sessionName,
+                    sessionId: newRecord.sessionId,
+                    qrData: newRecord.qrData,
+                    isStaff: isStaff
+                };
+
+                fetch(currentSettings.googleSheetUrl.trim(), {
+                    method: 'POST',
+                    mode: 'no-cors', // Fundamental para Google Apps Script desde orígenes cruzados
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                }).catch(err => console.error("Error silencioso (CORS/Red) al enviar a la nube:", err));
+
+            } catch (cloudError) {
+                console.error("Error preparando sync a la nube:", cloudError);
+            }
+        }
 
         return {
             success: true,
